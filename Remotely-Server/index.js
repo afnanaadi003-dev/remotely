@@ -4,7 +4,7 @@ require("dotenv").config();
 const cookieParser = require("cookie-parser");
 const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const app = express();
-const port = process.env.PORT || 7000;
+const port = process.env.PORT || 9090;
 const jwt = require("jsonwebtoken");
 
 // middleware
