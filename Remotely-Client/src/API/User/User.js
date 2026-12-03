@@ -1,5 +1,5 @@
-import axiosSecure from ".";
-
+import { db } from "../../Firebase/firebase.config";
+import { doc, setDoc, getDoc, updateDoc } from "firebase/firestore";
 
 export const saveUser = async (user, role) => {
   const userInfo = {
@@ -9,29 +9,25 @@ export const saveUser = async (user, role) => {
     role: role,
   };
   console.log(userInfo);
-  const { data } = await axiosSecure.put(
-    `/api/v1/create-user/${user?.email}`,
-    userInfo
-  );
-  return data;
+  const userRef = doc(db, "users", user?.email);
+  await setDoc(userRef, userInfo, { merge: true });
+  return userInfo;
 };
 
-export const updateUser = async (userData ) => {
-  const { data } = await axiosSecure.put(
-    `/api/v1/update-user/${userData?.email}`,
-    userData
-  );
-  return data;
-}
+export const updateUser = async (userData) => {
+  const userRef = doc(db, "users", userData?.email);
+  await updateDoc(userRef, userData);
+  return userData;
+};
 
 export const getUser = async (user) => {
-  const { data } = await axiosSecure.get(`/api/v1/get-user/${user}`); 
-  return data;
+  const userRef = doc(db, "users", user);
+  const snap = await getDoc(userRef);
+  return snap.exists() ? snap.data() : null;
 };
 
 export const getToken = async (email) => {
   console.log(email);
-  const { data } = await axiosSecure.post(`/api/v1/create-jwt`, email);
-  console.log(data);
-  return data;
-};
+  // Firebase handles JWT internally via auth tokens
+  return { success: true, token: "firebase-auth-token" };
+};

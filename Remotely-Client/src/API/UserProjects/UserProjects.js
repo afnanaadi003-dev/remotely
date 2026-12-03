@@ -1,6 +1,8 @@
-import axiosSecure from "../User";
+import { db } from "../../Firebase/firebase.config";
+import { collection, addDoc } from "firebase/firestore";
 
 export const createProjects = async (data) => {
-  const res  = await axiosSecure.post(`/api/v1/create-project`, data);
-  return res.data;
-};
+  const ref = collection(db, "userProjects");
+  const docRef = await addDoc(ref, data);
+  return { insertedId: docRef.id };
+};

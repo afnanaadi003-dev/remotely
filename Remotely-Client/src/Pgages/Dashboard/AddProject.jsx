@@ -19,10 +19,13 @@ const AddProject = () => {
   const [photo, setPhoto] = useState("");
 
   useEffect(() => {
-    axiosPublic("/api/v1/get-skills/0").then((data) => {
-      setSkills(data.data);
-    });
-  }, [axiosPublic]);
+    // Fetch skills from static JSON file
+    fetch("/Skills.json")
+      .then((res) => res.json())
+      .then((data) => {
+        setSkills(data);
+      });
+  }, []);
 
   const handleInput = () => {
     inputRef.current.click();
@@ -75,7 +78,7 @@ const AddProject = () => {
     const data = { title, description, usesSkills, photo, email };
     console.log(data);
     const res = await createProjects(data);
-    if (res.acknowledged) {
+    if (res.insertedId) {
       navigate("/dashboard/profile");
       toast.success("Your Projects Upload Successfully!", { duration: 3000 });
     }

@@ -31,25 +31,30 @@ const Profile = () => {
   }, []);
 
   useEffect(() => {
-    axiosPublic("/api/v1/get-timeZone").then((data) => {
-      setTimeZone(data.data);
-    });
-  }, [axiosPublic]);
+    // Fetch skills from static JSON file instead of server
+    fetch("/Skills.json")
+      .then((res) => res.json())
+      .then((data) => {
+        setSkills(data);
+      });
+  }, []);
 
   useEffect(() => {
-    axiosPublic("/api/v1/get-skills/0").then((data) => {
-      setSkills(data.data);
-    });
-  }, [axiosPublic]);
+    // Use a simple timezone list instead of server
+    setTimeZone([
+      { place: "UTC" },
+      { place: "GMT" },
+      { place: "EST" },
+      { place: "PST" },
+      { place: "CST" },
+      { place: "IST" },
+      { place: "JST" },
+      { place: "CET" },
+    ]);
+  }, []);
 
   const handleSkills = async (e) => {
-    const job = e.target.value;
-
-    await axiosPublic(`/api/v1/get-skills/${job.split(",")[0]}`).then(
-      (data) => {
-        setSkills(data.data);
-      }
-    );
+    // Skills are already loaded from static JSON; no server fetch needed
   };
 
   const handleTable = () => {
@@ -129,7 +134,7 @@ const Profile = () => {
     await updateUserProfile(name, photo);
     const res = await updateUser(userData);
     console.log(res);
-    if (res.acknowledged) {
+    if (res) {
       setEdit(false);
       toast.success("User created Successfully!", { duration: 3000 });
     }
